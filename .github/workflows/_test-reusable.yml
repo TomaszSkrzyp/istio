@@ -1,8 +1,0 @@
-name: _test-reusable
-on:
-  workflow_call:
-jobs:
-  hello:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "reusable workflow ran"
