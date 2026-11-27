@@ -1,0 +1,6 @@
+name: _test-tag-caller
+on:
+  workflow_dispatch:
+jobs:
+  call-by-tag:
+    uses: TomaszSkrzyp/istio/.github/workflows/_test-reusable.yml@reusable-test-v1
