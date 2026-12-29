@@ -199,7 +199,7 @@ func TestUninstall(t *testing.T) {
 
 		resourceassert.AssertResourceDeleted(t, c, istioCR, 2*time.Minute)
 
-		err = crds.AssertGatewayAPICRDsNotPresent(t.Context(), c.GetControllerRuntimeClient())
+		err = crds.WaitForGatewayAPICRDsNotPresent(t.Context(), c.GetControllerRuntimeClient(), 30*time.Second)
 		require.NoError(t, err)
 
 		err = istioassert.AssertIstioNamespaceDeleted(t, c, 2*time.Minute)

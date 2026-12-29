@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/kyma-project/istio/operator/pkg/labels"
 	k8sErrors "k8s.io/apimachinery/pkg/api/errors"
@@ -80,4 +81,24 @@ func AssertGatewayAPICRDsNotPresent(ctx context.Context, c client.Client) error 
 		return fmt.Errorf("expected Gateway API CRDs to be absent but found: %v", found)
 	}
 	return nil
+}
+
+// WaitForGatewayAPICRDsNotPresent polls until all module-managed Gateway API CRDs
+// are absent from the cluster or the timeout elapses.
+func WaitForGatewayAPICRDsNotPresent(ctx context.Context, c client.Client, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		err := AssertGatewayAPICRDsNotPresent(ctx, c)
+		if err == nil {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(5 * time.Second):
+		}
+	}
 }
